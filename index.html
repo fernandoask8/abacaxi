@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Festival Abacaxi Metallico — Protótipo Interativo</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Anton (Condensed Display), JetBrains Mono (Brutalist Tech), Inter (Checkout UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#121212',
+              card: '#1C1C1C',
+              border: '#2E2E2E',
+              red: '#D92525',
+              redHover: '#B91C1C',
+              amber: '#F2A900',
+              salmon: '#F4A896',
+              navy: '#0A367A',
+              royal: '#1D63DC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar inside mobile prototype frame */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(150, 150, 150, 0.3);
+      border-radius: 9999px;
+    }
+
+    /* Condensed tracking refinement to match Google Stitch prototype */
+    .font-stitch-title {
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 0.02em;
+      line-height: 0.96;
+    }
+
+    .font-stitch-mono {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -0.02em;
+    }
+
+    /* Subtle pulse animation for live preview / alert states */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      animation: eqPulse 0.8s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+
+    /* Smooth screen transition */
+    .screen-fade {
+      animation: fadeSlide 0.22s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0.72; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[#09090B] text-white min-h-screen flex flex-col items-center justify-center sm:py-6 selection:bg-[#D92525] selection:text-white">
+
+  <!-- Quick Prototype Navigation Helper (Visible only on Desktop outside the phone frame) -->
+  <div class="hidden lg:flex items-center gap-2 mb-3 px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs font-mono text-zinc-400 shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+    <span class="text-zinc-300 font-semibold">STITCH PROTOTYPE:</span>
+    <button onclick="navigateTo('geral')" id="helper-geral" class="px-2.5 py-0.5 rounded-full transition bg-[#F2A900] text-black font-bold">1. Geral</button>
+    <button onclick="navigateTo('dia20')" id="helper-dia20" class="px-2.5 py-0.5 rounded-full transition hover:text-white">2. Dia 20</button>
+    <button onclick="navigateTo('dia21')" id="helper-dia21" class="px-2.5 py-0.5 rounded-full transition hover:text-white">3. Dia 21</button>
+    <button onclick="navigateTo('checkout')" id="helper-checkout" class="px-2.5 py-0.5 rounded-full transition hover:text-white">4. Comprar Ingresso</button>
+  </div>
+
+  <!-- Mobile Device Viewport Frame -->
+  <div id="app-shell" class="relative w-full sm:w-[412px] h-[100dvh] sm:h-[850px] sm:rounded-[34px] sm:border-[6px] sm:border-[#242429] bg-[#121212] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: GERAL (HOME / OVERVIEW)                                     -->
+    <!-- ===================================================================== -->
+    <section id="screen-geral" class="screen-view flex-1 flex flex-col h-full bg-[#121212] text-white overflow-hidden">
+      <!-- Sticky Top Header -->
+      <header class="shrink-0 bg-[#121212]/95 backdrop-blur border-b border-[#262626] px-4 py-3 flex items-center justify-between z-20">
+        <div onclick="navigateTo('geral')" class="cursor-pointer">
+          <h1 class="font-stitch-title text-[22px] text-white tracking-wide">ABACAXI METALLICO</h1>
+          <p class="font-stitch-mono text-[10px] text-zinc-400 tracking-wider uppercase mt-0.5">20 &amp; 21 NOV • 15H ÀS 23H</p>
+        </div>
+        <button onclick="openToast('Perfil do Participante • Edição Solidária 2025')" aria-label="Perfil" class="w-9 h-9 rounded-full bg-[#F4A896] text-[#121212] flex items-center justify-center hover:brightness-105 active:scale-95 transition shadow">
+          <i data-lucide="user" class="w-4 h-4 stroke-[2.5]"></i>
+        </button>
+      </header>
+
+      <!-- Scrollable Content -->
+      <div id="scroll-geral" class="phone-scroll flex-1 overflow-y-auto px-4 pt-5 pb-32 space-y-4">
+        <!-- Hero Headline -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#D92525]"></span>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-widest text-[#F2A900] uppercase">EDIÇÃO BENEFICENTE OFICIAL</span>
+          </div>
+
+          <h2 class="font-stitch-title text-[52px] leading-[0.94] uppercase tracking-tight">
+            <span class="block text-white">FESTIVAL</span>
+            <span class="block"><span class="text-[#D92525]">ABACAXI</span> <span class="text-white">METALLICO</span></span>
+          </h2>
+
+          <p class="font-stitch-mono text-[11px] text-zinc-400 uppercase leading-relaxed pt-1">
+            O ENCONTRO HISTÓRICO DO PAGODE COM O HEAVY METAL
+          </p>
+        </div>
+
+        <!-- Red Solidário Ticket Callout Box -->
+        <div class="bg-[#D92525] rounded-sm p-4 shadow-lg border border-red-500/30">
+          <div class="flex items-center justify-between">
+            <span class="font-stitch-mono text-[10px] font-bold uppercase tracking-wider text-white/95">CONDIÇÃO DE ENTRADA OBRIGATÓRIA</span>
+            <i data-lucide="hand-heart" class="w-5 h-5 text-white"></i>
+          </div>
+
+          <div class="font-stitch-title text-[46px] text-white mt-1 leading-none">R$ 50</div>
+
+          <p class="font-stitch-mono text-[10px] text-white/90 uppercase leading-snug mt-2 mb-3.5">
+            VALOR POR DIA • INGRESSO SOLIDÁRIO COM DESTINAÇÃO DIRETA ÀS COMUNIDADES LOCAIS
+          </p>
+
+          <button onclick="openCheckout('dia20', 'geral')" class="w-full bg-[#141414] hover:bg-black active:scale-[0.99] text-[#F2A900] font-stitch-title text-[18px] tracking-wider py-3 px-4 rounded-sm flex items-center justify-center gap-2.5 transition shadow-md cursor-pointer">
+            <i data-lucide="ticket" class="w-4 h-4 text-[#F2A900]"></i>
+            <span>COMPRAR INGRESSO</span>
+            <span class="font-sans font-bold">→</span>
+          </button>
+        </div>
+
+        <!-- 2-Column Date & Hours Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm">
+            <div class="flex items-center gap-1.5 text-[#F2A900] font-stitch-mono text-[10px] font-bold uppercase">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>DATA</span>
+            </div>
+            <div class="font-stitch-title text-[24px] text-white mt-1.5">20 &amp; 21 NOV</div>
+            <div class="font-stitch-mono text-[10px] text-zinc-400 uppercase mt-0.5">QUINTA &amp; SEXTA</div>
+          </div>
+
+          <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm">
+            <div class="flex items-center gap-1.5 text-[#F2A900] font-stitch-mono text-[10px] font-bold uppercase">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              <span>HORÁRIO</span>
+            </div>
+            <div class="font-stitch-title text-[24px] text-white mt-1.5">15H ÀS 23H</div>
+            <div class="font-stitch-mono text-[10px] text-zinc-400 uppercase mt-0.5">ABERTURA: 14H</div>
+          </div>
+        </div>
+
+        <!-- Location Card -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm">
+          <div class="flex items-center gap-1.5 text-[#F2A900] font-stitch-mono text-[10px] font-bold uppercase">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            <span>LOCAL DO EVENTO</span>
+          </div>
+          <div class="font-stitch-title text-[24px] text-white mt-1.5 leading-tight">
+            PRAIA DO ITARARÉ • SÃO VICENTE - SP
+          </div>
+          <p class="font-stitch-mono text-[10px] text-zinc-400 uppercase mt-1.5 leading-relaxed">
+            AV. AYRTON SENNA DA SILVA • PRAIA DO ITARARÉ, SÃO VICENTE - SP
+          </p>
+        </div>
+
+        <!-- Section Title: Programação Principal -->
+        <div class="flex items-center justify-between pt-2">
+          <span class="font-stitch-mono text-[11px] font-bold text-white uppercase tracking-wider">PROGRAMAÇÃO PRINCIPAL</span>
+          <span class="font-stitch-mono text-[10px] font-bold text-[#F2A900] uppercase">PALCO PRINCIPAL</span>
+        </div>
+
+        <!-- Track 01 Card (Dia 20) -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="bg-[#F2A900] text-black font-stitch-mono text-[10px] font-bold px-2 py-0.5 rounded-[2px]">TRACK 01</span>
+              <span class="font-stitch-mono text-[11px] font-bold text-white">20 NOVEMBRO</span>
+            </div>
+            <span class="font-stitch-mono text-[10px] text-zinc-400">15H — 23H</span>
+          </div>
+
+          <div>
+            <h3 class="font-stitch-title text-[30px] text-white leading-none">RAÇA NEGRA</h3>
+            <p class="font-stitch-title text-[24px] text-[#E05344] leading-tight mt-0.5">• MASSACRATION</p>
+          </div>
+
+          <!-- Concert Stage Photo -->
+          <div class="relative h-32 w-full overflow-hidden rounded-[2px] bg-zinc-900 border border-zinc-800">
+            <img
+              src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=800&q=80"
+              onerror="this.src='https://placehold.co/600x260/2a0a0a/F2A900?text=RACA+NEGRA+%26+MASSACRATION'"
+              alt="Palco Track 01"
+              class="w-full h-full object-cover object-center contrast-125 brightness-90"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-red-900/20 to-transparent"></div>
+          </div>
+
+          <button onclick="navigateTo('dia20')" class="w-full bg-[#262626] hover:bg-[#303030] border border-[#3E3E3E] text-white font-stitch-title text-[17px] tracking-wider py-2.5 px-4 rounded-[2px] flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>VER DETALHES • DIA 20</span>
+            <span class="font-sans">→</span>
+          </button>
+        </div>
+
+        <!-- Track 02 Card (Dia 21) -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="bg-[#D92525] text-white font-stitch-mono text-[10px] font-bold px-2 py-0.5 rounded-[2px]">TRACK 02</span>
+              <span class="font-stitch-mono text-[11px] font-bold text-white">21 NOVEMBRO</span>
+            </div>
+            <span class="font-stitch-mono text-[10px] text-zinc-400">15H — 23H</span>
+          </div>
+
+          <div>
+            <h3 class="font-stitch-title text-[30px] text-white leading-none">SEPULTURA</h3>
+            <p class="font-stitch-title text-[24px] text-[#D92525] leading-tight mt-0.5">• METALLICA</p>
+          </div>
+
+          <!-- High-contrast Monochrome Concert Stage Photo -->
+          <div class="relative h-32 w-full overflow-hidden rounded-[2px] bg-zinc-900 border border-zinc-800">
+            <img
+              src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=800&q=80"
+              onerror="this.src='https://placehold.co/600x260/18181b/ffffff?text=SEPULTURA+%26+METALLICA'"
+              alt="Palco Track 02"
+              class="w-full h-full object-cover object-center grayscale contrast-150 brightness-90"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+          </div>
+
+          <button onclick="navigateTo('dia21')" class="w-full bg-[#D92525] hover:bg-[#B91C1C] text-white font-stitch-title text-[17px] tracking-wider py-2.5 px-4 rounded-[2px] flex items-center justify-center gap-2 transition shadow cursor-pointer">
+            <span>VER DETALHES • DIA 21</span>
+            <span class="font-sans">→</span>
+          </button>
+        </div>
+
+        <!-- Collection Points Card -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm flex items-center justify-between gap-3">
+          <div>
+            <div class="font-stitch-mono text-[10px] font-bold text-[#F2A900] uppercase">PONTOS DE COLETA ANTECIPADA</div>
+            <div class="font-stitch-mono text-[10px] text-zinc-400 uppercase mt-1 leading-snug">
+              TENDA CENTRAL • PRAIA DO ITARARÉ - SÃO VICENTE
+            </div>
+          </div>
+          <button onclick="openMapModal()" class="shrink-0 bg-[#141414] hover:bg-zinc-900 border border-[#3A3A3A] text-[#F2A900] font-stitch-mono text-[11px] font-bold px-3 py-2 rounded-[2px] flex items-center gap-1.5 transition cursor-pointer">
+            <span>MAPA</span>
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Strip + Bottom Nav -->
+      <div class="shrink-0 z-20">
+        <!-- Red Solidário Bar -->
+        <div class="bg-[#D92525] px-4 py-2 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-white font-stitch-mono text-[11px] font-bold uppercase">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+            <span>ENTRADA SOLIDÁRIA</span>
+          </div>
+          <button onclick="openCheckout('dia20', 'geral')" class="bg-[#141414] hover:bg-black text-[#F2A900] font-stitch-mono text-[10px] font-bold px-3 py-1 rounded-full flex items-center gap-1 transition cursor-pointer">
+            <span>COMPRAR R$ 50</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <!-- 3-Tab Bottom Navigation -->
+        <nav class="bg-[#141414] border-t border-[#262626] grid grid-cols-3">
+          <button onclick="navigateTo('geral')" class="py-2.5 flex flex-col items-center justify-center gap-1 bg-[#222222] text-[#F2A900] border-t-2 border-[#F2A900] cursor-pointer">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">GERAL</span>
+          </button>
+          <button onclick="navigateTo('dia20')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition cursor-pointer">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">DIA 20</span>
+          </button>
+          <button onclick="navigateTo('dia21')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition cursor-pointer">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">DIA 21</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: DIA 20 (20 DE NOVEMBRO LINE-UP)                             -->
+    <!-- ===================================================================== -->
+    <section id="screen-dia20" class="screen-view hidden flex-1 flex-col h-full bg-[#121212] text-white overflow-hidden">
+      <!-- Sticky Top Header -->
+      <header class="shrink-0 bg-[#121212]/95 backdrop-blur border-b border-[#262626] px-4 py-3 flex items-center justify-between z-20">
+        <div onclick="navigateTo('geral')" class="cursor-pointer">
+          <h1 class="font-stitch-title text-[22px] text-white tracking-wide">ABACAXI METALLICO</h1>
+          <p class="font-stitch-mono text-[10px] text-zinc-400 tracking-wider uppercase mt-0.5">20 &amp; 21 NOV • 15H ÀS 23H</p>
+        </div>
+        <button onclick="openToast('Perfil do Participante • Edição Solidária 2025')" class="w-9 h-9 rounded-full bg-[#F4A896] text-[#121212] flex items-center justify-center hover:brightness-105 transition shadow">
+          <i data-lucide="user" class="w-4 h-4 stroke-[2.5]"></i>
+        </button>
+      </header>
+
+      <!-- Red Top Action Sub-Bar -->
+      <div class="shrink-0 bg-[#D92525] px-4 py-2 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2 text-white font-stitch-mono text-[11px] font-bold">
+          <i data-lucide="ticket" class="w-4 h-4"></i>
+          <span>ENTRADA: R$ 50</span>
+        </div>
+        <button onclick="openCheckout('dia20', 'dia20')" class="bg-[#181818] hover:bg-black text-white border border-white/20 font-stitch-mono text-[10px] font-bold px-3 py-1 rounded-[2px] transition cursor-pointer">
+          INGRESSO
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="scroll-dia20" class="phone-scroll flex-1 overflow-y-auto px-4 pt-4 pb-32 space-y-4">
+        <!-- Date Title -->
+        <div class="flex items-baseline justify-between">
+          <div class="flex items-center gap-2">
+            <h2 class="font-stitch-title text-[34px] text-white leading-none">20 DE NOVEMBRO</h2>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#F2A900]"></span>
+          </div>
+          <span class="font-stitch-mono text-[10px] font-bold text-[#F2A900] uppercase">TERÇA-FEIRA</span>
+        </div>
+
+        <!-- 2-Column Arena & Window Info -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3 rounded-sm flex items-center gap-2.5">
+            <i data-lucide="landmark" class="w-4 h-4 text-[#F2A900] shrink-0"></i>
+            <div>
+              <div class="font-stitch-mono text-[9px] text-zinc-400 uppercase">LOCAL</div>
+              <div class="font-stitch-mono text-[11px] font-bold text-white uppercase">ARENA PRINCIPAL</div>
+            </div>
+          </div>
+          <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3 rounded-sm flex items-center gap-2.5">
+            <i data-lucide="clock" class="w-4 h-4 text-[#F2A900] shrink-0"></i>
+            <div>
+              <div class="font-stitch-mono text-[9px] text-zinc-400 uppercase">JANELA</div>
+              <div class="font-stitch-mono text-[11px] font-bold text-white uppercase">15H00 — 23H00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs (Interactive) -->
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="filterDay20('all')" id="filter20-all" class="bg-[#2A2A2A] border border-zinc-600 text-white font-stitch-mono text-[10px] font-bold py-2.5 px-2 rounded-[2px] text-center transition cursor-pointer">
+            TODOS (2)
+          </button>
+          <button onclick="filterDay20('metal')" id="filter20-metal" class="bg-[#191919] border border-[#2B2B2B] text-zinc-400 hover:text-white font-stitch-mono text-[10px] font-bold py-2.5 px-2 rounded-[2px] text-center leading-tight transition cursor-pointer">
+            METAL /<br/>ROCK
+          </button>
+          <button onclick="filterDay20('pagode')" id="filter20-pagode" class="bg-[#191919] border border-[#2B2B2B] text-zinc-400 hover:text-white font-stitch-mono text-[10px] font-bold py-2.5 px-2 rounded-[2px] text-center leading-tight transition cursor-pointer">
+            PAGODE /<br/>SAMBA
+          </button>
+        </div>
+
+        <!-- 15:00 Gate Opening -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] px-3.5 py-2.5 rounded-sm flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="font-stitch-mono text-[11px] font-bold text-[#F2A900]">15:00</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+            <span class="font-stitch-mono text-[11px] font-bold text-white leading-tight">ABERTURA DOS<br/>PORTÕES</span>
+          </div>
+          <span class="bg-[#262626] border border-[#383838] text-zinc-300 font-stitch-mono text-[9px] px-2 py-1 rounded-[2px] text-right leading-tight">
+            BILHETERIA &amp;<br/>CATRACAS
+          </span>
+        </div>
+
+        <!-- ARTIST CARD 1: MASSACRATION -->
+        <article id="card-massacration" class="bg-[#181818] border border-[#322222] rounded-sm overflow-hidden shadow-lg">
+          <!-- Photo Banner -->
+          <div class="relative h-44 w-full bg-zinc-900">
+            <img
+              src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=80"
+              onerror="this.src='https://placehold.co/600x320/2b0909/ffffff?text=MASSACRATION+LIVE'"
+              alt="Massacration"
+              class="w-full h-full object-cover object-center contrast-125 brightness-75"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#181818] via-black/35 to-black/30"></div>
+
+            <!-- Top Badges -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+              <span class="bg-[#D92525] text-white font-stitch-mono text-[10px] font-bold px-2.5 py-1 rounded-[2px] uppercase">
+                TRACK 01: ROCK / METAL
+              </span>
+              <span class="bg-black/80 border border-zinc-700 text-white font-stitch-mono text-[11px] font-bold px-2.5 py-1 rounded-[2px]">
+                17:30
+              </span>
+            </div>
+
+            <!-- Bottom Overlaid Title -->
+            <div class="absolute bottom-2.5 left-3.5 right-3.5">
+              <div class="font-stitch-mono text-[10px] font-bold text-[#F4A896] uppercase">PALCO ROCK ARENA</div>
+              <h3 class="font-stitch-title text-[40px] text-[#FAD4D0] leading-none tracking-wide mt-0.5">MASSACRATION</h3>
+            </div>
+          </div>
+
+          <!-- Setlist Body -->
+          <div class="p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-white font-stitch-mono text-[10px] font-bold uppercase">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-[#F2A900]"></i>
+                <span>SETLIST ESSENCIAL</span>
+              </div>
+              <span class="font-stitch-mono text-[10px] text-zinc-400">DURAÇÃO: 90 MIN</span>
+            </div>
+
+            <div class="bg-[#121212] border border-[#282828] rounded-[2px] p-3 space-y-2 font-stitch-mono text-[11px]">
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-200">01. Metal Is the Law</span>
+                <span class="text-[#F2A900] text-[9px] font-bold">CLÁSSICO</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-200">02. Evil Papagali</span>
+                <span class="text-zinc-400 text-[9px]">SPEED METAL</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-200">03. Metal Dental Destruction</span>
+                <span class="text-zinc-400 text-[9px]">PESADO</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-200">04. Cereal Metal</span>
+                <span class="text-[#D92525] text-[9px] font-bold">DESTAQUE</span>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-1.5 text-zinc-400 font-stitch-mono text-[9px] uppercase">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>SISTEMA LINE ARRAY 120DB</span>
+              </div>
+              <button onclick="triggerAudioPreview('Massacration — Metal Is the Law')" class="bg-[#232323] hover:bg-[#303030] border border-zinc-600 text-white font-stitch-mono text-[10px] font-bold px-3 py-1.5 rounded-[2px] flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                <span>PREVIEW</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ARTIST CARD 2: RAÇA NEGRA -->
+        <article id="card-racanegra" class="bg-[#1E160E] border border-[#422E18] rounded-sm overflow-hidden shadow-lg">
+          <!-- Photo Banner -->
+          <div class="relative h-44 w-full bg-amber-950">
+            <img
+              src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80"
+              onerror="this.src='https://placehold.co/600x320/3b230d/F2A900?text=RACA+NEGRA+AO+VIVO'"
+              alt="Raça Negra"
+              class="w-full h-full object-cover object-center sepia-[.35] contrast-125 brightness-75"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1E160E] via-amber-950/35 to-black/25"></div>
+
+            <!-- Top Badges -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+              <span class="bg-[#1D63DC] text-white font-stitch-mono text-[10px] font-bold px-2.5 py-1 rounded-[2px] uppercase">
+                TRACK 02: SAMBA &amp; PAGODE
+              </span>
+              <span class="bg-[#F2A900] text-black font-stitch-mono text-[11px] font-bold px-2.5 py-1 rounded-[2px]">
+                20:30
+              </span>
+            </div>
+
+            <!-- Bottom Overlaid Title -->
+            <div class="absolute bottom-2.5 left-3.5 right-3.5">
+              <div class="font-stitch-mono text-[10px] font-bold text-[#F2A900] uppercase">PALCO CELEBRAÇÃO ARENA</div>
+              <h3 class="font-stitch-title text-[40px] text-[#F7B955] leading-none tracking-wide mt-0.5">RAÇA NEGRA</h3>
+            </div>
+          </div>
+
+          <!-- Setlist Body -->
+          <div class="p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-white font-stitch-mono text-[10px] font-bold uppercase">
+                <i data-lucide="music" class="w-3.5 h-3.5 text-[#F2A900]"></i>
+                <span>SETLIST ESSENCIAL</span>
+              </div>
+              <span class="bg-[#3B1E14] border border-[#6E3623] text-[#F4A896] font-stitch-mono text-[9px] font-bold px-2 py-0.5 rounded-[2px]">
+                DURAÇÃO: 120 MIN
+              </span>
+            </div>
+
+            <div class="bg-[#16100A] border border-[#382716] rounded-[2px] p-3 space-y-2 font-stitch-mono text-[11px]">
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-100">01. Cheia de Manias</span>
+                <span class="text-[#F2A900] text-[9px] font-bold">HINO NACIONAL</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-100">02. É Tarde Demais</span>
+                <span class="text-[#38BDF8] text-[9px] font-bold">CORO GERAL</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-100">03. Deus Me Livre</span>
+                <span class="text-[#F2A900] text-[9px] font-bold">CLÁSSICO</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-100">04. Cigana</span>
+                <span class="text-[#38BDF8] text-[9px] font-bold">DESTAQUE</span>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-1.5 text-zinc-300 font-stitch-mono text-[9px] uppercase leading-tight">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#F2A900] shrink-0"></i>
+                <span>CORO COLETIVO DE 40 MIL VOZES</span>
+              </div>
+              <button onclick="triggerAudioPreview('Raça Negra — Cheia de Manias (Didididiê!)')" class="shrink-0 bg-[#1D63DC] hover:bg-blue-600 text-white font-stitch-mono text-[10px] font-bold px-3.5 py-2 rounded-[2px] flex items-center gap-1.5 transition shadow cursor-pointer">
+                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                <span>OUVIR CORO</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 23:00 Closing -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] px-3.5 py-2.5 rounded-sm flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="font-stitch-mono text-[11px] font-bold text-[#F2A900]">23:00</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+            <span class="font-stitch-mono text-[11px] font-bold text-white leading-tight">ENCERRAMENTO<br/>DOS SHOWS</span>
+          </div>
+          <span class="bg-[#241E14] border border-[#4A3B1E] text-[#F2A900] font-stitch-mono text-[9px] font-bold px-2.5 py-1 rounded-[2px] text-right leading-tight">
+            TRANSPORTE<br/>PÚBLICO REFORÇADO
+          </span>
+        </div>
+
+        <!-- Bilheteria & Catraca Card -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm flex items-start gap-3">
+          <div class="w-9 h-9 rounded-[3px] bg-[#D92525] text-white flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="ticket" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-stitch-mono text-[11px] font-bold text-white uppercase">BILHETERIA E CATRACA</h4>
+            <p class="font-sans text-[11px] text-zinc-400 leading-relaxed mt-1">
+              Entrada: R$ 50 na portaria ou antecipado pelo aplicativo. Apresente seu QR code ou realize o pagamento na entrada da Arena Principal.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Strip + Nav -->
+      <div class="shrink-0 z-20">
+        <div class="bg-[#D92525] px-4 py-2 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-white font-stitch-mono text-[11px] font-bold">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+            <span>ENTRADA: R$ 50</span>
+          </div>
+          <button onclick="openCheckout('dia20', 'dia20')" class="text-white hover:underline font-stitch-mono text-[10px] font-bold uppercase tracking-wider cursor-pointer">
+            INGRESSO →
+          </button>
+        </div>
+
+        <nav class="bg-[#141414] border-t border-[#262626] grid grid-cols-3">
+          <button onclick="navigateTo('geral')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition cursor-pointer">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">GERAL</span>
+          </button>
+          <button onclick="navigateTo('dia20')" class="py-2.5 flex flex-col items-center justify-center gap-1 bg-[#222222] text-[#F2A900] border-t-2 border-[#F2A900] cursor-pointer">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">DIA 20</span>
+          </button>
+          <button onclick="navigateTo('dia21')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition cursor-pointer">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">DIA 21</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: DIA 21 (LINE-UP DO DIA 21)                                  -->
+    <!-- ===================================================================== -->
+    <section id="screen-dia21" class="screen-view hidden flex-1 flex-col h-full bg-[#121212] text-white overflow-hidden">
+      <!-- Sticky Top Header -->
+      <header class="shrink-0 bg-[#121212]/95 backdrop-blur border-b border-[#262626] px-4 py-3 flex items-center justify-between z-20">
+        <div onclick="navigateTo('geral')" class="cursor-pointer">
+          <h1 class="font-stitch-title text-[22px] text-white tracking-wide">ABACAXI METALLICO</h1>
+          <p class="font-stitch-mono text-[10px] text-zinc-400 tracking-wider uppercase mt-0.5">20 &amp; 21 NOV • 15H ÀS 23H</p>
+        </div>
+        <button onclick="openToast('Perfil do Participante • Edição Solidária 2025')" class="w-9 h-9 rounded-full bg-[#F4A896] text-[#121212] flex items-center justify-center hover:brightness-105 transition shadow">
+          <i data-lucide="user" class="w-4 h-4 stroke-[2.5]"></i>
+        </button>
+      </header>
+
+      <!-- Red Session Banner -->
+      <div class="shrink-0 bg-[#D92525] px-4 py-2 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2 text-white font-stitch-mono text-[10px] font-bold uppercase tracking-wide">
+          <i data-lucide="asterisk" class="w-3.5 h-3.5"></i>
+          <span>DIA 02 // ROCK &amp; METAL SESSION</span>
+        </div>
+        <span class="bg-[#181818] text-white font-stitch-mono text-[10px] font-bold px-2.5 py-0.5 rounded-[2px]">
+          21 NOV
+        </span>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="scroll-dia21" class="phone-scroll flex-1 overflow-y-auto px-4 pt-4 pb-32 space-y-4">
+        <!-- 2-Column Info Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm">
+            <div class="flex items-center gap-1.5 text-zinc-400 font-stitch-mono text-[10px] uppercase">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#F4A896]"></i>
+              <span>LOCAL</span>
+            </div>
+            <div class="font-stitch-title text-[22px] text-white leading-tight mt-1.5">
+              PRAIA DO ITARARÉ - SÃO VICENTE
+            </div>
+          </div>
+
+          <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-3.5 rounded-sm">
+            <div class="flex items-center gap-1.5 text-zinc-400 font-stitch-mono text-[10px] uppercase">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-[#F4A896]"></i>
+              <span>HORÁRIO</span>
+            </div>
+            <div class="font-stitch-title text-[22px] text-white leading-tight mt-1.5">
+              15H ÀS 23H
+            </div>
+          </div>
+        </div>
+
+        <!-- Bilheteria Solidária Strip -->
+        <div onclick="openCheckout('dia21', 'dia21')" class="bg-[#1C1C1C] hover:bg-[#232323] border border-[#2E2E2E] p-3 rounded-sm flex items-center justify-between cursor-pointer transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-[#D92525] rounded-[2px] flex items-center justify-center text-white shrink-0">
+              <i data-lucide="hourglass" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="font-stitch-mono text-[9px] font-bold text-[#F4A896] uppercase">BILHETERIA SOLIDÁRIA</div>
+              <div class="font-stitch-mono text-[13px] font-bold text-white">ENTRADA: R$ 50</div>
+            </div>
+          </div>
+          <span class="font-stitch-mono text-[10px] font-bold text-zinc-400 uppercase">OBRIGATÓRIO</span>
+        </div>
+
+        <!-- Section Header -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between font-stitch-mono text-[10px]">
+            <span class="text-[#F4A896] font-bold">[TRACK 01: ROCK &amp; METAL]</span>
+            <span class="text-zinc-400">STATUS: CONFIRMADO</span>
+          </div>
+          <h2 class="font-stitch-title text-[34px] text-white leading-none mt-1">LINE-UP DO DIA 21</h2>
+        </div>
+
+        <!-- 15:00 Gate Opening -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] px-3.5 py-3 rounded-sm flex items-center justify-between gap-2">
+          <div class="flex items-start gap-3">
+            <span class="font-stitch-mono text-[11px] font-bold text-[#F4A896] pt-0.5">15:00</span>
+            <div>
+              <div class="font-stitch-title text-[19px] text-white leading-none">ABERTURA DOS PORTÕES</div>
+              <div class="font-stitch-mono text-[9px] text-zinc-400 uppercase mt-1">CHECK-IN DE INGRESSOS • PONTO A E B</div>
+            </div>
+          </div>
+          <i data-lucide="door-open" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+        </div>
+
+        <!-- ARTIST CARD 1: SEPULTURA -->
+        <article class="bg-[#181818] border-t-2 border-t-[#D92525] border border-[#2E2E2E] rounded-sm overflow-hidden shadow-lg">
+          <div class="relative h-44 w-full bg-zinc-900">
+            <img
+              src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80"
+              onerror="this.src='https://placehold.co/600x320/260808/ffffff?text=SEPULTURA+THRASH+METAL'"
+              alt="Sepultura"
+              class="w-full h-full object-cover object-center contrast-125 brightness-75"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#181818] via-black/30 to-transparent"></div>
+
+            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              <span class="bg-white text-black font-stitch-mono text-[10px] font-bold px-2 py-0.5 rounded-[2px]">18:00</span>
+              <span class="bg-[#D92525] text-white font-stitch-mono text-[10px] font-bold px-2.5 py-0.5 rounded-[2px]">THRASH METAL</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-stitch-title text-[34px] text-white leading-none">SEPULTURA</h3>
+              <span class="font-stitch-mono text-[9px] text-zinc-400 uppercase text-right leading-tight">
+                AO VIVO NA PRAIA DO<br/>ITARARÉ
+              </span>
+            </div>
+
+            <div>
+              <div class="font-stitch-mono text-[9px] text-zinc-400 uppercase mb-1.5">DESTAQUES DO SETLIST:</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-[#252525] border border-[#383838] text-zinc-200 font-stitch-mono text-[10px] font-bold px-2.5 py-1 rounded-[2px]">
+                  ROOTS BLOODY ROOTS
+                </span>
+                <span class="bg-[#252525] border border-[#383838] text-zinc-200 font-stitch-mono text-[10px] font-bold px-2.5 py-1 rounded-[2px]">
+                  REFUSE / RESIST
+                </span>
+              </div>
+            </div>
+
+            <div class="pt-1 border-t border-[#262626] flex items-center gap-1.5 text-zinc-400 font-stitch-mono text-[9px] uppercase">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-500"></i>
+              <span>90 MIN DE SHOW AO VIVO NA PRAIA DO ITARARÉ</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- ARTIST CARD 2: METALLICA -->
+        <article class="bg-[#181818] border-t-2 border-t-[#F4A896] border border-[#2E2E2E] rounded-sm overflow-hidden shadow-lg">
+          <div class="relative h-44 w-full bg-zinc-900">
+            <img
+              src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=800&q=80"
+              onerror="this.src='https://placehold.co/600x320/1f0c0c/F4A896?text=METALLICA+HEADLINER'"
+              alt="Metallica"
+              class="w-full h-full object-cover object-center contrast-125 brightness-75"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#181818] via-black/30 to-transparent"></div>
+
+            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              <span class="bg-[#F4A896] text-black font-stitch-mono text-[10px] font-bold px-2 py-0.5 rounded-[2px]">20:30</span>
+              <span class="bg-black/80 border border-zinc-700 text-white font-stitch-mono text-[10px] font-bold px-2.5 py-0.5 rounded-[2px]">HEADLINER</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-stitch-title text-[36px] text-white leading-none">METALLICA</h3>
+                <div class="font-stitch-mono text-[9px] text-zinc-400 uppercase mt-1">
+                  HEAVY METAL • WORLD CHARITY TOUR
+                </div>
+              </div>
+              <span class="bg-[#D92525] text-white font-stitch-mono text-[10px] font-bold px-2.5 py-1.5 rounded-[2px] leading-tight text-left">
+                PALCO<br/>PRINCIPAL
+              </span>
+            </div>
+
+            <div>
+              <div class="font-stitch-mono text-[9px] text-zinc-400 uppercase mb-1.5">DESTAQUES DO SETLIST:</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-[#252525] border border-[#383838] text-zinc-200 font-stitch-mono text-[10px] font-bold px-2.5 py-1 rounded-[2px]">
+                  MASTER OF PUPPETS
+                </span>
+                <span class="bg-[#252525] border border-[#383838] text-zinc-200 font-stitch-mono text-[10px] font-bold px-2.5 py-1 rounded-[2px]">
+                  ENTER SANDMAN
+                </span>
+              </div>
+            </div>
+
+            <!-- Duration inner box -->
+            <div class="bg-[#121212] border border-[#282828] px-3 py-2 rounded-[2px] flex items-center justify-between font-stitch-mono text-[9px]">
+              <div class="flex items-center gap-2 text-zinc-300">
+                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-[#F4A896]"></i>
+                <span>DURAÇÃO DO SET: 120 MINUTOS</span>
+              </div>
+              <span class="text-white font-bold">SHOW COMPLETO</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 23:00 Official Closing -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] px-3.5 py-3 rounded-sm flex items-center justify-between gap-2">
+          <div class="flex items-start gap-3">
+            <span class="font-stitch-mono text-[11px] font-bold text-[#F4A896] pt-0.5">23:00</span>
+            <div>
+              <div class="font-stitch-title text-[19px] text-white leading-none">ENCERRAMENTO OFICIAL</div>
+              <div class="font-stitch-mono text-[9px] text-zinc-400 uppercase mt-1 leading-snug">
+                DESOCUPAÇÃO DOS PORTÕES E TRANSPORTE COLETIVO
+              </div>
+            </div>
+          </div>
+          <i data-lucide="lock" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+        </div>
+
+        <!-- Lembrete de Entrada Card -->
+        <div class="bg-[#1C1C1C] border border-[#2E2E2E] p-4 rounded-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-white font-stitch-mono text-[11px] font-bold">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-[#F4A896]"></i>
+              <span>LEMBRETE DE ENTRADA</span>
+            </div>
+            <span class="font-stitch-mono text-[10px] text-zinc-400">21/11</span>
+          </div>
+
+          <p class="font-sans text-[11px] text-zinc-300 leading-relaxed">
+            Entrada: R$ 50. Apresente seu ingresso digital ou comprovante de R$ 50 para validação no acesso à Praia do Itararé.
+          </p>
+
+          <button id="btn-alerta-dia21" onclick="toggleDay21Alert()" class="w-full bg-[#D92525] hover:bg-[#B91C1C] text-white font-stitch-title text-[18px] tracking-wider py-2.5 px-4 rounded-[2px] flex items-center justify-center gap-2 transition shadow cursor-pointer">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            <span id="btn-alerta-text">ATIVAR ALERTA DE HORÁRIO</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Strip + Nav -->
+      <div class="shrink-0 z-20">
+        <div class="bg-[#D92525] px-4 py-2 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-white font-stitch-mono text-[11px] font-bold">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+            <span>ENTRADA: R$ 50</span>
+          </div>
+          <button onclick="openCheckout('dia21', 'dia21')" class="text-white hover:underline font-stitch-mono text-[10px] font-bold uppercase tracking-wider cursor-pointer">
+            SOLIDÁRIO →
+          </button>
+        </div>
+
+        <nav class="bg-[#141414] border-t border-[#262626] grid grid-cols-3">
+          <button onclick="navigateTo('geral')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition cursor-pointer">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">GERAL</span>
+          </button>
+          <button onclick="navigateTo('dia20')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition cursor-pointer">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">DIA 20</span>
+          </button>
+          <button onclick="navigateTo('dia21')" class="py-2.5 flex flex-col items-center justify-center gap-1 bg-[#222222] text-[#F2A900] border-t-2 border-[#F2A900] cursor-pointer">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span class="font-stitch-mono text-[10px] font-bold tracking-wider">DIA 21</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 4: COMPRAR INGRESSO (CHECKOUT SCREEN)                          -->
+    <!-- ===================================================================== -->
+    <section id="screen-checkout" class="screen-view hidden flex-1 flex-col h-full bg-[#F5F7FA] text-slate-900 font-sans overflow-hidden">
+      <!-- Sticky White Checkout Header -->
+      <header class="shrink-0 bg-white border-b border-slate-200/80 px-4 py-3 flex items-center justify-between z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="goBackFromCheckout()" aria-label="Voltar" class="w-9 h-9 rounded-full hover:bg-slate-100 active:bg-slate-200 text-[#0A367A] flex items-center justify-center transition cursor-pointer">
+            <i data-lucide="arrow-left" class="w-5 h-5 stroke-[2.5]"></i>
+          </button>
+          <div>
+            <div class="text-[10px] font-extrabold tracking-wider text-[#1D63DC] uppercase">ABACAXI METALLICO</div>
+            <h1 class="text-[16px] font-bold text-[#0A367A] leading-tight">Comprar Ingresso</h1>
+          </div>
+        </div>
+        <button onclick="openToast('Checkout Protegido • Sessão Ativa')" class="w-9 h-9 rounded-full bg-[#0A367A] text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="user" class="w-4 h-4"></i>
+        </button>
+      </header>
+
+      <!-- Scrollable Checkout Body -->
+      <div id="scroll-checkout" class="phone-scroll flex-1 overflow-y-auto px-4 pt-3.5 pb-10 space-y-4">
+        <!-- Reservation Timer Pill -->
+        <div class="bg-[#E8F0FE] border border-blue-200/70 rounded-xl px-4 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-[#0A367A] text-xs font-semibold">
+            <i data-lucide="timer" class="w-4 h-4 text-[#1D63DC]"></i>
+            <span>Ingressos reservados:</span>
+          </div>
+          <span id="checkout-timer" class="text-sm font-extrabold text-[#0A367A] tabular-nums">06:04</span>
+        </div>
+
+        <!-- Event Summary Card -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[10px] font-bold text-[#1D63DC] uppercase tracking-wider">FESTIVAL 2025</div>
+              <h2 class="text-[18px] font-extrabold text-slate-900 leading-snug mt-0.5">Abacaxi Metallico</h2>
+              <div class="flex items-center gap-1 text-xs text-slate-500 mt-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#1D63DC] shrink-0"></i>
+                <span>Praia do Itararé, São Vicente - SP</span>
+              </div>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-[#E8F0FE] text-[#0A367A] flex items-center justify-center shrink-0">
+              <i data-lucide="ticket" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <!-- Abstract Blue Stage Graphic Banner -->
+          <div class="relative h-24 w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#071D49] via-[#0E3A8A] to-[#1E56B0]">
+            <!-- Decorative light beams -->
+            <div class="absolute -right-6 -bottom-6 w-36 h-36 rounded-full bg-indigo-500/30 blur-xl"></div>
+            <div class="absolute right-8 top-0 w-16 h-28 bg-blue-300/15 -skew-x-12"></div>
+            <div class="absolute right-2 bottom-2 flex items-end gap-1 opacity-60">
+              <div class="w-5 h-6 bg-indigo-400/40 rotate-12 rounded-sm"></div>
+              <div class="w-6 h-8 bg-blue-300/50 -rotate-6 rounded-sm"></div>
+              <div class="w-4 h-5 bg-cyan-300/40 rotate-45 rounded-sm"></div>
+            </div>
+
+            <div class="absolute bottom-2.5 left-2.5 bg-white/95 backdrop-blur px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5 text-[#1D63DC]"></i>
+              <span class="text-[11px] font-bold text-[#0A367A]">Lote Oficial</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ticket Type Selection -->
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2 text-[#0A367A] font-bold text-sm px-0.5">
+            <i data-lucide="calendar" class="w-4 h-4 text-[#1D63DC]"></i>
+            <span>Selecione o Dia ou Passaporte</span>
+          </div>
+
+          <!-- Option 1: Dia 20/Nov -->
+          <button type="button" onclick="selectTicketOption('dia20')" id="opt-dia20" class="w-full text-left bg-white rounded-xl p-3.5 border-2 border-[#0A367A] shadow-sm flex items-center justify-between transition cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div id="radio-dia20" class="w-5 h-5 rounded-full border-[5px] border-[#0A367A] bg-white shrink-0"></div>
+              <div>
+                <div class="text-sm font-bold text-slate-900">Dia 20/Nov</div>
+                <div class="text-xs text-slate-500">Raça Negra &amp; Massacration</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-extrabold text-[#0A367A]">R$ 50,00</div>
+              <div class="text-[11px] font-semibold text-[#1D63DC]">Pista Única</div>
+            </div>
+          </button>
+
+          <!-- Option 2: Dia 21/Nov -->
+          <button type="button" onclick="selectTicketOption('dia21')" id="opt-dia21" class="w-full text-left bg-white rounded-xl p-3.5 border border-slate-200 hover:border-slate-300 shadow-sm flex items-center justify-between transition cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div id="radio-dia21" class="w-5 h-5 rounded-full border-2 border-slate-300 bg-slate-100 shrink-0"></div>
+              <div>
+                <div class="text-sm font-bold text-slate-900">Dia 21/Nov</div>
+                <div class="text-xs text-slate-500">Sepultura &amp; Metallica</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-extrabold text-[#0A367A]">R$ 50,00</div>
+              <div class="text-[11px] font-semibold text-[#1D63DC]">Pista Única</div>
+            </div>
+          </button>
+
+          <!-- Option 3: Passaporte 2 Dias -->
+          <button type="button" onclick="selectTicketOption('passaporte')" id="opt-passaporte" class="w-full text-left bg-white rounded-xl p-3.5 border border-slate-200 hover:border-slate-300 shadow-sm flex items-center justify-between transition cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div id="radio-passaporte" class="w-5 h-5 rounded-full border-2 border-slate-300 bg-slate-100 shrink-0"></div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-slate-900">Passaporte 2 Dias</span>
+                  <span class="bg-[#2563EB] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase">PROMO</span>
+                </div>
+                <div class="text-xs text-slate-500">Acesso Total (20 e 21/Nov)</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-extrabold text-[#0A367A]">R$ 90,00</div>
+              <div class="text-[11px] font-semibold text-[#1D63DC]">Economize R$10</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Quantity Card -->
+        <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-[#0A367A] uppercase tracking-wide">QUANTIDADE</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Máx. 4 por CPF</div>
+          </div>
+          <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg overflow-hidden">
+            <button type="button" onclick="updateQuantity(-1)" class="w-9 h-9 flex items-center justify-center text-slate-500 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg cursor-pointer">−</button>
+            <span id="ticket-qty" class="w-9 text-center text-sm font-extrabold text-slate-900">1</span>
+            <button type="button" onclick="updateQuantity(1)" class="w-9 h-9 flex items-center justify-center text-[#0A367A] hover:bg-slate-100 active:bg-slate-200 font-bold text-lg cursor-pointer">+</button>
+          </div>
+        </div>
+
+        <!-- Buyer Details ("DADOS DO COMPRADOR") -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between px-0.5">
+            <div class="flex items-center gap-2 text-[#0A367A] font-extrabold text-xs uppercase tracking-wide">
+              <i data-lucide="id-card" class="w-4 h-4 text-[#1D63DC]"></i>
+              <span>DADOS DO COMPRADOR</span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] font-semibold text-[#1D63DC]">
+              <i data-lucide="lock" class="w-3 h-3"></i>
+              <span>Titular</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3.5">
+            <!-- Nome Completo -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nome Completo</label>
+              <div class="relative">
+                <input id="input-buyer-name" type="text" placeholder="Como no documento oficial" class="w-full bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#1D63DC] rounded-lg px-3.5 py-2.5 pr-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition" />
+                <i data-lucide="user" class="w-4 h-4 text-[#1D63DC] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- E-mail -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-slate-700">E-mail</label>
+                <span class="text-[11px] font-semibold text-[#1D63DC]">Envio do e-ticket</span>
+              </div>
+              <div class="relative">
+                <input id="input-buyer-email" type="email" placeholder="exemplo@email.com" class="w-full bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#1D63DC] rounded-lg px-3.5 py-2.5 pr-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition" />
+                <i data-lucide="mail" class="w-4 h-4 text-[#1D63DC] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- CPF -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">CPF (Obrigatório para emissão)</label>
+              <div class="relative">
+                <input id="input-buyer-cpf" type="text" maxlength="14" oninput="formatCPF(this)" placeholder="000.000.000-00" class="w-full bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#1D63DC] rounded-lg px-3.5 py-2.5 pr-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-extrabold text-[#1D63DC] border border-[#1D63DC] rounded px-1">123</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Credit Card Section ("CARTÃO DE CRÉDITO") -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between px-0.5">
+            <div class="flex items-center gap-2 text-[#0A367A] font-extrabold text-xs uppercase tracking-wide">
+              <i data-lucide="credit-card" class="w-4 h-4 text-[#1D63DC]"></i>
+              <span>CARTÃO DE CRÉDITO</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="bg-[#E8F0FE] text-[#0A367A] text-[9px] font-extrabold px-1.5 py-0.5 rounded">VISA</span>
+              <span class="bg-[#E8F0FE] text-[#0A367A] text-[9px] font-extrabold px-1.5 py-0.5 rounded">MC</span>
+              <span class="bg-[#E8F0FE] text-[#0A367A] text-[9px] font-extrabold px-1.5 py-0.5 rounded">ELO</span>
+            </div>
+          </div>
+
+          <!-- Virtual Blue Credit Card -->
+          <div class="rounded-2xl p-4 text-white shadow-md bg-gradient-to-br from-[#0D47A1] via-[#0A3882] to-[#062354] relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/5 pointer-events-none"></div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="wifi" class="w-4 h-4 rotate-90 text-white/90"></i>
+                <span class="text-[11px] font-bold tracking-wider uppercase">CRÉDITO</span>
+              </div>
+              <i data-lucide="shield-check" class="w-5 h-5 text-white/90"></i>
+            </div>
+
+            <div id="card-preview-number" class="mt-7 mb-5 text-lg font-bold tracking-[0.18em] font-mono">
+              •••• •••• •••• ••••
+            </div>
+
+            <div class="flex items-end justify-between text-[10px]">
+              <div>
+                <div class="text-blue-200/80 uppercase font-semibold">TITULAR</div>
+                <div id="card-preview-name" class="text-xs font-extrabold uppercase tracking-wide mt-0.5">SEU NOME AQUI</div>
+              </div>
+              <div class="text-right">
+                <div class="text-blue-200/80 uppercase font-semibold">VALIDADE</div>
+                <div id="card-preview-expiry" class="text-xs font-extrabold uppercase tracking-wide mt-0.5">MM/AA</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Form Box -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3.5">
+            <!-- Número do Cartão -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Número do Cartão</label>
+              <div class="relative">
+                <input id="input-card-number" type="text" maxlength="19" oninput="handleCardNumber(this)" placeholder="0000 0000 0000 0000" class="w-full bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#1D63DC] rounded-lg px-3.5 py-2.5 pr-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition font-mono" />
+                <i data-lucide="credit-card" class="w-4 h-4 text-[#1D63DC] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- Nome Impresso no Cartão -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nome Impresso no Cartão</label>
+              <input id="input-card-name" type="text" oninput="handleCardName(this)" placeholder="COMO GRAVADO NO CARTÃO" class="w-full bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#1D63DC] rounded-lg px-3.5 py-2.5 text-xs text-slate-900 uppercase placeholder:text-slate-400 outline-none transition" />
+            </div>
+
+            <!-- Validade & CVV -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Validade</label>
+                <input id="input-card-expiry" type="text" maxlength="5" oninput="handleCardExpiry(this)" placeholder="MM/AA" class="w-full bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#1D63DC] rounded-lg px-3.5 py-2.5 text-xs text-center text-slate-900 placeholder:text-slate-400 outline-none transition" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs font-bold text-slate-700">CVV</label>
+                  <button type="button" onclick="openToast('Código de 3 dígitos no verso do cartão')" class="text-[#1D63DC] hover:opacity-80">
+                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <input id="input-card-cvv" type="password" maxlength="4" placeholder="123" class="w-full bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#1D63DC] rounded-lg px-3.5 py-2.5 text-xs text-center text-slate-900 placeholder:text-slate-400 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Opções de Parcelamento -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Opções de Parcelamento</label>
+              <div class="relative">
+                <select id="select-installments" class="w-full appearance-none bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#1D63DC] rounded-lg px-3.5 py-2.5 pr-9 text-xs font-semibold text-slate-800 outline-none transition cursor-pointer">
+                  <option value="1">1x de R$ 50,00 sem juros</option>
+                  <option value="2">2x de R$ 25,00 sem juros</option>
+                  <option value="3">3x de R$ 16,67 sem juros</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-[#1D63DC] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary Box -->
+        <div class="bg-[#EEF2F6] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs text-slate-600">
+            <span id="summary-item-label">1x Ingresso (Dia 20/Nov)</span>
+            <span id="summary-item-price" class="font-bold text-slate-800">R$ 50,00</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-600">
+            <span>Taxa de Conveniência</span>
+            <span class="font-bold text-[#1D63DC]">Grátis</span>
+          </div>
+          <div class="border-t border-slate-300/80 pt-2.5 flex items-center justify-between">
+            <span class="text-sm font-extrabold text-slate-900">Total a Pagar</span>
+            <span id="summary-total-price" class="text-xl font-extrabold text-[#0A367A]">R$ 50,00</span>
+          </div>
+        </div>
+
+        <!-- SSL Security Pill -->
+        <div class="bg-white rounded-xl py-2.5 px-4 border border-slate-200/80 flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-700 shadow-sm">
+          <i data-lucide="shield-check" class="w-4 h-4 text-[#1D63DC]"></i>
+          <span>Ambiente Criptografado e Seguro 256-bit SSL</span>
+        </div>
+
+        <!-- Finalize Payment CTA -->
+        <button type="button" onclick="completePurchase()" class="w-full bg-[#0A367A] hover:bg-[#082B63] active:scale-[0.99] text-white font-bold text-xs tracking-wider uppercase py-4 px-5 rounded-xl flex items-center justify-center gap-2 shadow-lg transition cursor-pointer">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span id="cta-pay-label">FINALIZAR PAGAMENTO • R$ 50,00</span>
+        </button>
+
+        <!-- Fine Print -->
+        <div class="flex items-start gap-2 text-[11px] text-slate-500 leading-relaxed px-1">
+          <i data-lucide="info" class="w-4 h-4 text-[#1D63DC] shrink-0 mt-0.5"></i>
+          <p>
+            O ingresso digital será enviado instantaneamente por e-mail após a confirmação. Apresente o QR code no seu smartphone na entrada do evento.
+          </p>
+        </div>
+
+        <!-- Footer Security Badge -->
+        <div class="pt-2 pb-4 flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <i data-lucide="lock" class="w-3 h-3 text-[#1D63DC]"></i>
+          <span>CHECKOUT SEGURO • <span class="text-[#1D63DC]">256-bit SSL</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE MODALS & FEEDBACK TOAST INSIDE PHONE FRAME                -->
+    <!-- ===================================================================== -->
+
+    <!-- Toast Notification -->
+    <div id="app-toast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute top-16 left-4 right-4 z-50 bg-zinc-900/95 border border-zinc-700 text-white px-3.5 py-2.5 rounded-lg shadow-xl flex items-center gap-2.5 text-xs font-mono">
+      <span class="w-2 h-2 rounded-full bg-[#F2A900] shrink-0"></span>
+      <span id="app-toast-msg" class="leading-snug">Notificação</span>
+    </div>
+
+    <!-- Map Modal (from Screen 1) -->
+    <div id="modal-map" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-[#1C1C1C] border border-[#383838] rounded-md w-full p-4 space-y-3 text-white shadow-2xl">
+        <div class="flex items-center justify-between">
+          <span class="font-stitch-mono text-xs font-bold text-[#F2A900]">PONTO DE COLETA &amp; ACESSO</span>
+          <button onclick="closeMapModal()" class="text-zinc-400 hover:text-white cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="bg-[#121212] border border-[#2E2E2E] rounded p-3 space-y-2">
+          <div class="h-32 rounded bg-gradient-to-br from-zinc-800 via-zinc-900 to-black relative overflow-hidden flex items-center justify-center border border-zinc-700">
+            <div class="text-center space-y-1 z-10">
+              <i data-lucide="map-pin" class="w-7 h-7 text-[#D92525] mx-auto"></i>
+              <div class="font-stitch-title text-lg tracking-wide">PRAIA DO ITARARÉ</div>
+              <div class="font-stitch-mono text-[10px] text-zinc-400">AV. AYRTON SENNA DA SILVA • SÃO VICENTE</div>
+            </div>
+          </div>
+          <p class="font-stitch-mono text-[10px] text-zinc-300 leading-relaxed">
+            • TENDA CENTRAL: Troca de ingresso solidário e validação antecipada das 10h às 22h.
+          </p>
+        </div>
+        <button onclick="closeMapModal()" class="w-full bg-[#D92525] text-white font-stitch-title text-base py-2 rounded-sm tracking-wider cursor-pointer">
+          FECHAR MAPA
+        </button>
+      </div>
+    </div>
+
+    <!-- Digital E-Ticket Confirmation Modal (after clicking Finalizar Pagamento) -->
+    <div id="modal-ticket-success" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4 font-sans">
+      <div class="bg-white rounded-2xl w-full p-5 text-slate-900 shadow-2xl space-y-4 text-center">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        </div>
+
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Pagamento Aprovado</span>
+          <h3 class="text-lg font-extrabold text-[#0A367A] mt-2">Ingresso Emitido!</h3>
+          <p id="confirmed-ticket-desc" class="text-xs text-slate-500 mt-0.5">1x Dia 20/Nov • Pista Única</p>
+        </div>
+
+        <!-- Simulated QR Code Card -->
+        <div class="bg-[#F5F7FA] border border-dashed border-slate-300 rounded-xl p-4 space-y-2">
+          <div class="w-28 h-28 mx-auto bg-white p-2 rounded-lg border border-slate-200 flex items-center justify-center">
+            <i data-lucide="qr-code" class="w-24 h-24 text-[#0A367A]"></i>
+          </div>
+          <div class="text-[10px] font-mono font-bold text-slate-500">CÓD: #ABX-2025-8841</div>
+          <div class="text-[11px] font-semibold text-slate-700">Praia do Itararé • São Vicente - SP</div>
+        </div>
+
+        <button onclick="finishAndGoHome()" class="w-full bg-[#0A367A] hover:bg-[#082B63] text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition cursor-pointer">
+          VOLTAR PARA O FESTIVAL
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // APPLICATION STATE & NAVIGATION CONTROLLER
+    // =========================================================================
+    const state = {
+      currentScreen: 'geral',
+      previousScreen: 'geral',
+      ticketType: 'dia20', // 'dia20' | 'dia21' | 'passaporte'
+      quantity: 1,
+      alertActivated: false,
+      timerSeconds: 364 // 06:04 as shown in the original Stitch prototype
+    };
+
+    const TICKET_CATALOG = {
+      dia20: { label: 'Dia 20/Nov', price: 50 },
+      dia21: { label: 'Dia 21/Nov', price: 50 },
+      passaporte: { label: 'Passaporte 2 Dias', price: 90 }
+    };
+
+    // Initialize Lucide icons and countdown on load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateCheckoutTotals();
+      startReservationTimer();
+    });
+
+    // Core page navigation function
+    function navigateTo(screenId) {
+      const screens = ['geral', 'dia20', 'dia21', 'checkout'];
+      screens.forEach((id) => {
+        const el = document.getElementById(`screen-${id}`);
+        const helperBtn = document.getElementById(`helper-${id}`);
+
+        if (id === screenId) {
+          el.classList.remove('hidden');
+          el.classList.add('flex', 'screen-fade');
+          const scrollArea = document.getElementById(`scroll-${id}`);
+          if (scrollArea) scrollArea.scrollTop = 0;
+
+          if (helperBtn) {
+            helperBtn.classList.add('bg-[#F2A900]', 'text-black', 'font-bold');
+            helperBtn.classList.remove('hover:text-white');
+          }
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex', 'screen-fade');
+
+          if (helperBtn) {
+            helperBtn.classList.remove('bg-[#F2A900]', 'text-black', 'font-bold');
+            helperBtn.classList.add('hover:text-white');
+          }
+        }
+      });
+
+      state.currentScreen = screenId;
+      lucide.createIcons();
+    }
+
+    // Open Checkout pre-selecting the right ticket & remembering where user came from
+    function openCheckout(presetTicket, fromScreen) {
+      state.previousScreen = fromScreen || state.currentScreen;
+      if (presetTicket && TICKET_CATALOG[presetTicket]) {
+        selectTicketOption(presetTicket);
+      }
+      navigateTo('checkout');
+    }
+
+    // Return arrow on Checkout header
+    function goBackFromCheckout() {
+      const target = state.previousScreen && state.previousScreen !== 'checkout'
+        ? state.previousScreen
+        : 'geral';
+      navigateTo(target);
+    }
+
+    // =========================================================================
+    // DAY 20 INTERACTIONS (FILTER & AUDIO PREVIEW)
+    // =========================================================================
+    function filterDay20(category) {
+      const btnAll = document.getElementById('filter20-all');
+      const btnMetal = document.getElementById('filter20-metal');
+      const btnPagode = document.getElementById('filter20-pagode');
+
+      const cardMassacration = document.getElementById('card-massacration');
+      const cardRacaNegra = document.getElementById('card-racanegra');
+
+      // Reset tab styles
+      [btnAll, btnMetal, btnPagode].forEach((btn) => {
+        btn.className = 'bg-[#191919] border border-[#2B2B2B] text-zinc-400 hover:text-white font-stitch-mono text-[10px] font-bold py-2.5 px-2 rounded-[2px] text-center leading-tight transition cursor-pointer';
+      });
+
+      if (category === 'all') {
+        btnAll.className = 'bg-[#2A2A2A] border border-zinc-500 text-white font-stitch-mono text-[10px] font-bold py-2.5 px-2 rounded-[2px] text-center transition cursor-pointer';
+        cardMassacration.classList.remove('hidden');
+        cardRacaNegra.classList.remove('hidden');
+      } else if (category === 'metal') {
+        btnMetal.className = 'bg-[#2A2A2A] border border-[#D92525] text-white font-stitch-mono text-[10px] font-bold py-2.5 px-2 rounded-[2px] text-center leading-tight transition cursor-pointer';
+        cardMassacration.classList.remove('hidden');
+        cardRacaNegra.classList.add('hidden');
+      } else if (category === 'pagode') {
+        btnPagode.className = 'bg-[#2A2A2A] border border-[#F2A900] text-[#F2A900] font-stitch-mono text-[10px] font-bold py-2.5 px-2 rounded-[2px] text-center leading-tight transition cursor-pointer';
+        cardMassacration.classList.add('hidden');
+        cardRacaNegra.classList.remove('hidden');
+      }
+    }
+
+    function triggerAudioPreview(trackName) {
+      openToast(`Tocando prévia: ${trackName}`);
+    }
+
+    // =========================================================================
+    // DAY 21 INTERACTIONS (SCHEDULE ALERT TOGGLE)
+    // =========================================================================
+    function toggleDay21Alert() {
+      state.alertActivated = !state.alertActivated;
+      const btn = document.getElementById('btn-alerta-dia21');
+      const label = document.getElementById('btn-alerta-text');
+
+      if (state.alertActivated) {
+        btn.classList.remove('bg-[#D92525]', 'hover:bg-[#B91C1C]');
+        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        label.textContent = 'ALERTA DE HORÁRIO ATIVADO ✓';
+        openToast('Notificações ativadas para Sepultura (18h) e Metallica (20h30)');
+      } else {
+        btn.classList.add('bg-[#D92525]', 'hover:bg-[#B91C1C]');
+        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        label.textContent = 'ATIVAR ALERTA DE HORÁRIO';
+        openToast('Alerta de horário desativado');
+      }
+    }
+
+    // =========================================================================
+    // CHECKOUT INTERACTIONS (OPTIONS, QUANTITY, CARD PREVIEW, TOTALS)
+    // =========================================================================
+    function selectTicketOption(type) {
+      state.ticketType = type;
+
+      ['dia20', 'dia21', 'passaporte'].forEach((key) => {
+        const card = document.getElementById(`opt-${key}`);
+        const radio = document.getElementById(`radio-${key}`);
+
+        if (key === type) {
+          card.className = 'w-full text-left bg-white rounded-xl p-3.5 border-2 border-[#0A367A] shadow-sm flex items-center justify-between transition cursor-pointer';
+          radio.className = 'w-5 h-5 rounded-full border-[5px] border-[#0A367A] bg-white shrink-0';
+        } else {
+          card.className = 'w-full text-left bg-white rounded-xl p-3.5 border border-slate-200 hover:border-slate-300 shadow-sm flex items-center justify-between transition cursor-pointer';
+          radio.className = 'w-5 h-5 rounded-full border-2 border-slate-300 bg-slate-100 shrink-0';
+        }
+      });
+
+      updateCheckoutTotals();
+    }
+
+    function updateQuantity(delta) {
+      const next = state.quantity + delta;
+      if (next < 1 || next > 4) return;
+      state.quantity = next;
+      document.getElementById('ticket-qty').textContent = state.quantity;
+      updateCheckoutTotals();
+    }
+
+    function formatBRL(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function updateCheckoutTotals() {
+      const item = TICKET_CATALOG[state.ticketType];
+      const total = item.price * state.quantity;
+      const formattedTotal = formatBRL(total);
+
+      document.getElementById('summary-item-label').textContent = `${state.quantity}x Ingresso (${item.label})`;
+      document.getElementById('summary-item-price').textContent = formattedTotal;
+      document.getElementById('summary-total-price').textContent = formattedTotal;
+      document.getElementById('cta-pay-label').textContent = `FINALIZAR PAGAMENTO • ${formattedTotal}`;
+
+      // Update Installment Select
+      const select = document.getElementById('select-installments');
+      select.innerHTML = `
+        <option value="1">1x de ${formatBRL(total)} sem juros</option>
+        <option value="2">2x de ${formatBRL(total / 2)} sem juros</option>
+        <option value="3">3x de ${formatBRL(total / 3)} sem juros</option>
+      `;
+    }
+
+    function formatCPF(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      input.value = v;
+    }
+
+    function handleCardNumber(input) {
+      let digits = input.value.replace(/\D/g, '').slice(0, 16);
+      let formatted = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+      input.value = formatted;
+
+      const preview = document.getElementById('card-preview-number');
+      preview.textContent = formatted || '•••• •••• •••• ••••';
+    }
+
+    function handleCardName(input) {
+      const preview = document.getElementById('card-preview-name');
+      preview.textContent = input.value.trim().toUpperCase() || 'SEU NOME AQUI';
+    }
+
+    function handleCardExpiry(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 4);
+      if (v.length >= 3) {
+        v = `${v.slice(0, 2)}/${v.slice(2)}`;
+      }
+      input.value = v;
+
+      const preview = document.getElementById('card-preview-expiry');
+      preview.textContent = v || 'MM/AA';
+    }
+
+    function startReservationTimer() {
+      const timerEl = document.getElementById('checkout-timer');
+      setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+          const secs = String(state.timerSeconds % 60).padStart(2, '0');
+          timerEl.textContent = `${mins}:${secs}`;
+        }
+      }, 1000);
+    }
+
+    function completePurchase() {
+      const item = TICKET_CATALOG[state.ticketType];
+      document.getElementById('confirmed-ticket-desc').textContent = `${state.quantity}x ${item.label} • Pista Única`;
+      document.getElementById('modal-ticket-success').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function finishAndGoHome() {
+      document.getElementById('modal-ticket-success').classList.add('hidden');
+      navigateTo('geral');
+    }
+
+    // =========================================================================
+    // MODALS & TOAST HELPERS
+    // =========================================================================
+    let toastTimeout = null;
+    function openToast(message) {
+      const toast = document.getElementById('app-toast');
+      const msg = document.getElementById('app-toast-msg');
+      msg.textContent = message;
+
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function openMapModal() {
+      document.getElementById('modal-map').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeMapModal() {
+      document.getElementById('modal-map').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
